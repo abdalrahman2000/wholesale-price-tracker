@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wholesale Price Tracker API - Live Demo</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#2ea043; --link:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:1080px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:14px; line-height:1.5; }
+  .sub a, .banner a { color:var(--link); }
+  code { background:#1f242c; padding:2px 6px; border-radius:4px; font-size:13px; }
+  .grid { display:grid; grid-template-columns:340px 1fr; gap:16px; }
+  @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px; }
+  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 12px; }
+  button.req { display:block; width:100%; text-align:left; background:#1f242c; border:1px solid var(--border); color:var(--text);
+    border-radius:6px; padding:8px 10px; margin:0 0 8px; cursor:pointer; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; }
+  button.req:hover { border-color:var(--accent); }
+  button.req .m { color:var(--accent); font-weight:700; margin-right:6px; }
+  button.req .m.post { color:#d29922; }
+  .row { display:flex; gap:8px; margin:0 0 8px; }
+  select, input { flex:1; min-width:0; background:#0d1117; border:1px solid var(--border); color:var(--text); border-radius:6px; padding:7px 8px; font-size:13px; }
+  label { font-size:12px; color:var(--muted); display:block; margin:10px 0 4px; }
+  button.run { background:var(--accent); border:none; color:#fff; border-radius:6px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; width:100%; }
+  button.run:hover { filter:brightness(1.1); }
+  #out { background:#0d1117; border:1px solid var(--border); border-radius:6px; padding:12px; min-height:420px; max-height:70vh; overflow:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; margin:0; }
+  #status { font-size:12.5px; color:var(--muted); margin:0 0 8px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .banner { background:#1c2a1f; border:1px solid #2ea04355; border-radius:8px; padding:10px 14px; font-size:13px; color:var(--muted); margin:0 0 16px; }
+  hr { border:none; border-top:1px solid var(--border); margin:16px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Wholesale Price Tracker API</h1>
+  <p class="sub">Live demo of the Node.js + Express + SQLite REST API in
+    <a href="https://github.com/abdalrahman2000/wholesale-price-tracker">abdalrahman2000/wholesale-price-tracker</a>.
+  </p>
+  <div class="banner">This page runs entirely in your browser on the demo dataset, mirroring each endpoint of the real API.
+    To run the actual server: <code>npm install && npm run seed && npm start</code>.</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Requests</h2>
+      <button class="req" data-call="products"><span class="m">GET</span>/api/products</button>
+      <div class="row">
+        <select id="tier">
+          <option value="A">Tier A (-10%)</option>
+          <option value="B">Tier B (-5%)</option>
+          <option value="C" selected>Tier C (list price)</option>
+          <option value="Z">Tier Z (invalid)</option>
+        </select>
+      </div>
+      <button class="req" data-call="pricelist"><span class="m">GET</span>/api/price-list?tier=<span id="tierLabel">C</span></button>
+      <div class="row">
+        <select id="histProduct"></select>
+      </div>
+      <button class="req" data-call="history"><span class="m">GET</span>/api/products/<span id="histLabel">1</span>/price-history</button>
+      <button class="req" data-call="analytics"><span class="m">GET</span>/api/analytics/price-changes?days=90</button>
+
+      <hr>
+      <h2>Add a product</h2>
+      <label>Name</label><input id="npName" placeholder="Ghriba">
+      <label>Category</label><input id="npCat" placeholder="cookies">
+      <div class="row">
+        <input id="npUnit" placeholder="unit (kg)" value="kg">
+        <input id="npPrice" type="number" step="0.01" min="0" placeholder="price">
+      </div>
+      <button class="req" data-call="addproduct"><span class="m post">POST</span>/api/products</button>
+
+      <h2 style="margin-top:16px">Record a new price</h2>
+      <div class="row"><select id="priceProduct"></select></div>
+      <div class="row">
+        <input id="ppPrice" type="number" step="0.01" min="0" placeholder="new price">
+        <input id="ppNote" placeholder="note (optional)">
+      </div>
+      <button class="req" data-call="addprice"><span class="m post">POST</span>/api/products/<span id="priceLabel">1</span>/prices</button>
+
+      <hr>
+      <button class="req" data-call="reset" style="text-align:center"><span class="m" style="color:#f85149">RESET</span>demo data</button>
+    </div>
+
+    <div class="panel">
+      <h2>Response</h2>
+      <p id="status">200 OK</p>
+      <pre id="out">Click a request on the left.</pre>
+    </div>
+  </div>
+</div>
+
+<script src="demo.js"></script>
+<script>
+(function () {
+  var api = createDemoAPI();
+  var out = document.getElementById('out');
+  var status = document.getElementById('status');
+
+  function show(code, label, body) {
+    status.textContent = code + '  ' + label;
+    out.textContent = typeof body === 'string' ? body : JSON.stringify(body, null, 2);
+  }
+
+  function refreshProductSelects() {
+    var products = api.listProducts();
+    ['histProduct', 'priceProduct'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      var prev = sel.value;
+      sel.innerHTML = '';
+      products.forEach(function (p) {
+        var o = document.createElement('option');
+        o.value = p.id;
+        o.textContent = p.id + ' - ' + p.name;
+        sel.appendChild(o);
+      });
+      if (prev) sel.value = prev;
+    });
+    document.getElementById('histLabel').textContent = document.getElementById('histProduct').value || '1';
+    document.getElementById('priceLabel').textContent = document.getElementById('priceProduct').value || '1';
+  }
+
+  document.getElementById('tier').addEventListener('change', function (e) {
+    document.getElementById('tierLabel').textContent = e.target.value;
+  });
+  document.getElementById('histProduct').addEventListener('change', function (e) {
+    document.getElementById('histLabel').textContent = e.target.value;
+  });
+  document.getElementById('priceProduct').addEventListener('change', function (e) {
+    document.getElementById('priceLabel').textContent = e.target.value;
+  });
+
+  document.querySelectorAll('button.req').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var call = btn.getAttribute('data-call');
+      if (call === 'products') {
+        show('200 OK', 'GET /api/products', api.listProducts());
+      } else if (call === 'pricelist') {
+        var tier = document.getElementById('tier').value;
+        var res = api.getPriceList(tier);
+        show(res.error ? '400 Bad Request' : '200 OK', 'GET /api/price-list?tier=' + tier, res);
+      } else if (call === 'history') {
+        var pid = Number(document.getElementById('histProduct').value);
+        show('200 OK', 'GET /api/products/' + pid + '/price-history', api.getHistory(pid));
+      } else if (call === 'analytics') {
+        show('200 OK', 'GET /api/analytics/price-changes?days=90',
+          { window_days: 90, movers: api.getPriceChanges() });
+      } else if (call === 'addproduct') {
+        var name = document.getElementById('npName').value.trim();
+        var cat = document.getElementById('npCat').value.trim();
+        var price = parseFloat(document.getElementById('npPrice').value);
+        if (!name || !cat || isNaN(price)) {
+          show('400 Bad Request', 'POST /api/products', { error: 'name, category and price are required' });
+          return;
+        }
+        var created = api.addProduct(name, cat, document.getElementById('npUnit').value.trim() || 'kg', price);
+        refreshProductSelects();
+        show('201 Created', 'POST /api/products', created);
+      } else if (call === 'addprice') {
+        var ppid = Number(document.getElementById('priceProduct').value);
+        var pprice = parseFloat(document.getElementById('ppPrice').value);
+        if (isNaN(pprice)) {
+          show('400 Bad Request', 'POST /api/products/' + ppid + '/prices', { error: 'price is required' });
+          return;
+        }
+        var entry = api.addPrice(ppid, pprice, document.getElementById('ppNote').value.trim());
+        show('201 Created', 'POST /api/products/' + ppid + '/prices', entry);
+      } else if (call === 'reset') {
+        api = createDemoAPI();
+        refreshProductSelects();
+        show('200 OK', 'demo data reset', 'Demo dataset restored to the seed data.');
+      }
+    });
+  });
+
+  refreshProductSelects();
+})();
+</script>
+</body>
+</html>
