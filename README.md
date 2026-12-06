@@ -5,6 +5,15 @@ quote the right price to each customer tier. Built with Node.js, Express and
 SQLite (via the built-in `node:sqlite` module, so there are no native
 dependencies to compile).
 
+## Try it
+
+- **Interactive demo (no setup):** <https://abdalrahman2000.github.io/wholesale-price-tracker/> -
+  runs in your browser on the demo dataset, mirroring every endpoint.
+- **Run the real server in your browser:** <https://stackblitz.com/github/abdalrahman2000/wholesale-price-tracker> -
+  boots the actual Node.js API in a web container (`npm install && npm start`,
+  then open the preview at `/api/products`).
+- **Locally:** `npm install && npm run seed && npm start`.
+
 ## What it does
 
 - Keeps a catalogue of products with their **current wholesale price**
@@ -97,6 +106,7 @@ server.js   Express app and routes
 db.js       SQLite schema (products, price_history, customers, tiers)
 seed.js     Demo data loader
 test.js     Smoke test covering every endpoint
+docs/       Interactive browser demo (GitHub Pages)
 ```
 
 The demo data is illustrative only and not real pricing.
