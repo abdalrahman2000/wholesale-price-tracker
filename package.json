@@ -1,0 +1,19 @@
+{
+  "name": "wholesale-price-tracker",
+  "version": "1.0.0",
+  "description": "REST API for tracking wholesale product prices, price history and customer tiers - Node.js, Express, SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "test": "node test.js"
+  },
+  "keywords": ["nodejs", "express", "sqlite", "rest-api", "wholesale"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
